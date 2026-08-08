@@ -1,0 +1,1 @@
+Built Dum-E: the local visual body for my OpenClaw agent. It remembers the source, turns signals into action, and still asks before anything irreversible happens.

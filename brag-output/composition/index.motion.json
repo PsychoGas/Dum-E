@@ -1,0 +1,13 @@
+{
+  "duration": 21.5,
+  "maxStaticSec": 2.2,
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#hook-title", "bySec": 0.8 },
+    { "kind": "before", "a": "#hook-title", "b": "#hook-answer" },
+    { "kind": "staysInFrame", "selector": ".ui-stage" },
+    { "kind": "before", "a": "#signal-card", "b": "#placement-card" },
+    { "kind": "before", "a": "#placement-card", "b": "#audit-card" },
+    { "kind": "staysInFrame", "selector": ".memory-core" },
+    { "kind": "keepsMoving", "withinSelector": "#root" }
+  ]
+}

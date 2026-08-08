@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Dum-E Brag</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "IBM Plex Sans"; src: local("IBM Plex Sans"); font-style: normal; }
+      @font-face { font-family: "Source Sans Pro"; src: local("Source Sans Pro"); font-style: normal; }
+      :root {
+        --bg: #111111;
+        --surface: #181818;
+        --raised: #202020;
+        --border: #2d2d2d;
+        --text: #f2efe9;
+        --muted: #a8a29e;
+        --amber: #d4a373;
+        --amber-strong: #e09f5c;
+        --healthy: #81b29a;
+        --warning: #f2cc8f;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); }
+      body { font-family: "IBM Plex Sans", "Source Sans Pro", Arial, sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .backdrop { position: absolute; inset: 0; background: var(--bg); }
+      .ambient-glow { position: absolute; width: 980px; height: 980px; right: -260px; top: -330px; border-radius: 50%; background: radial-gradient(circle, rgba(212,163,115,.18), rgba(212,163,115,0) 68%); }
+      .ambient-grid { position: absolute; inset: 0; opacity: .24; background-image: linear-gradient(rgba(242,239,233,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(242,239,233,.06) 1px, transparent 1px); background-size: 96px 96px; mask-image: radial-gradient(circle at 60% 45%, black 8%, transparent 75%); }
+      .system-line { position: absolute; left: 0; top: 76px; width: 1920px; height: 2px; background: var(--amber); transform-origin: left center; opacity: .55; }
+      .persistent-top { position: absolute; left: 74px; right: 74px; top: 42px; display: flex; justify-content: space-between; color: var(--muted); font: 600 18px/1.2 "Courier New", monospace; letter-spacing: 2px; text-transform: uppercase; }
+      .persistent-top b { color: var(--healthy); font-weight: 600; }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .scene-inner { position: absolute; inset: 0; }
+      h1, h2, h3, p { margin: 0; }
+      .kicker { color: var(--amber); font: 700 19px/1 "Courier New", monospace; letter-spacing: 5px; text-transform: uppercase; }
+      .hook-copy { position: absolute; left: 112px; top: 222px; width: 1510px; }
+      #hook-title { margin-top: 32px; font-size: 154px; line-height: .9; letter-spacing: -8px; font-weight: 800; }
+      #hook-answer { margin-top: 46px; display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 45px; line-height: 1.1; font-weight: 400; }
+      #hook-answer i { display: block; width: 120px; height: 6px; background: var(--amber); }
+      .hook-meta { position: absolute; left: 116px; bottom: 92px; display: grid; grid-template-columns: repeat(3, auto); gap: 42px; color: var(--muted); font: 600 18px/1.3 "Courier New", monospace; letter-spacing: 1px; }
+      .hook-meta span { padding-top: 12px; border-top: 1px solid var(--border); }
+      .ui-stage { position: absolute; left: 92px; top: 126px; width: 1320px; height: 860px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; box-shadow: 0 34px 100px rgba(0,0,0,.48); }
+      .window-bar { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--border); background: #141414; color: var(--muted); font: 600 16px/1 "Courier New", monospace; letter-spacing: 1px; }
+      .window-dots { display: flex; gap: 8px; }
+      .window-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+      .ui-viewport { position: relative; height: 806px; overflow: hidden; background: var(--bg); }
+      .ui-viewport img { display: block; width: 1320px; height: auto; min-height: 742px; object-fit: cover; object-position: top left; }
+      .ui-focus { position: absolute; left: 14px; top: 12px; width: 1268px; height: 218px; border: 3px solid var(--amber); border-radius: 10px; box-shadow: 0 0 0 999px rgba(17,17,17,.12), 0 0 36px rgba(212,163,115,.16); pointer-events: none; }
+      .ui-notes { position: absolute; right: 74px; top: 188px; width: 350px; display: grid; gap: 18px; }
+      .ui-note { position: relative; padding: 24px 24px 22px; border: 1px solid var(--border); border-radius: 10px; background: rgba(24,24,24,.95); }
+      .ui-note:before { content: ""; position: absolute; left: -58px; top: 35px; width: 44px; height: 2px; background: var(--amber); }
+      .ui-note strong { display: block; font-size: 25px; margin-bottom: 8px; }
+      .ui-note span { color: var(--muted); font-size: 17px; line-height: 1.35; }
+      .flow-title { position: absolute; left: 108px; top: 130px; font-size: 70px; line-height: .95; letter-spacing: -3px; max-width: 1100px; }
+      .flow-title em { color: var(--amber); font-style: normal; }
+      .pipeline { position: absolute; left: 108px; right: 108px; top: 365px; display: grid; grid-template-columns: 1fr 160px 1fr 160px 1fr; align-items: center; }
+      .pipeline-card { min-height: 280px; padding: 30px; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); }
+      .pipeline-card .tag { display: inline-flex; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; color: var(--healthy); font: 700 14px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: 1px; }
+      .pipeline-card h3 { margin-top: 24px; font-size: 31px; line-height: 1.05; }
+      .pipeline-card p { margin-top: 18px; color: var(--muted); font-size: 19px; line-height: 1.45; }
+      .pipeline-card.audit .tag { color: var(--warning); }
+      .pipe { position: relative; height: 4px; background: var(--border); transform-origin: left center; }
+      .pipe:after { content: ""; position: absolute; right: -2px; top: -7px; border-left: 15px solid var(--amber); border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+      .flow-footer { position: absolute; left: 108px; bottom: 76px; color: var(--muted); font: 600 17px/1.2 "Courier New", monospace; letter-spacing: 2px; }
+      .memory-heading { position: absolute; left: 104px; top: 135px; width: 730px; }
+      .memory-heading h2 { margin-top: 22px; font-size: 76px; line-height: .96; letter-spacing: -4px; }
+      .memory-heading p { margin-top: 24px; color: var(--muted); font-size: 27px; line-height: 1.4; }
+      .memory-core { position: absolute; left: 770px; top: 220px; width: 930px; height: 610px; }
+      .memory-panel { position: absolute; left: 150px; top: 88px; width: 640px; min-height: 380px; padding: 36px; border: 2px solid var(--amber); border-radius: 12px; background: var(--surface); box-shadow: 0 30px 85px rgba(0,0,0,.42); }
+      .memory-panel .source { color: var(--amber); font: 700 18px/1 "Courier New", monospace; letter-spacing: 1px; }
+      .memory-panel h3 { margin-top: 34px; font-size: 40px; line-height: 1.05; }
+      .memory-panel p { margin-top: 22px; color: var(--muted); font-size: 24px; line-height: 1.45; }
+      .memory-chip { position: absolute; padding: 13px 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: var(--text); font: 700 17px/1 "Courier New", monospace; text-transform: uppercase; letter-spacing: 1px; }
+      #memory-episodic { left: 0; top: 0; }
+      #memory-semantic { right: 0; top: 0; color: var(--healthy); }
+      #memory-procedural { right: 0; bottom: 25px; color: var(--warning); }
+      .memory-rule { position: absolute; left: 105px; bottom: 94px; color: var(--text); font-size: 27px; }
+      .final-copy { position: absolute; left: 108px; top: 170px; width: 1500px; }
+      #final-action { color: var(--amber); font-size: 112px; line-height: .9; letter-spacing: -6px; font-weight: 800; }
+      #final-control { margin-top: 22px; font-size: 112px; line-height: .9; letter-spacing: -6px; font-weight: 800; }
+      .approval-gate { margin-top: 68px; width: 820px; display: grid; grid-template-columns: 180px 1fr; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+      .approval-gate strong { display: grid; place-items: center; background: var(--amber); color: var(--bg); font: 800 22px/1 "Courier New", monospace; letter-spacing: 2px; }
+      .approval-gate div { padding: 25px 30px; }
+      .approval-gate span { display: block; font-size: 26px; font-weight: 700; }
+      .approval-gate small { display: block; margin-top: 7px; color: var(--muted); font-size: 18px; }
+      .final-brand { position: absolute; right: 110px; bottom: 86px; display: flex; align-items: center; gap: 20px; }
+      .brand-mark { width: 74px; height: 74px; display: grid; place-items: center; border: 2px solid var(--border); border-radius: 14px; background: var(--raised); font-size: 36px; font-weight: 800; }
+      .final-brand strong { display: block; font-size: 31px; }
+      .final-brand div > span { display: block; margin-top: 5px; color: var(--muted); font-size: 18px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21.5" data-width="1920" data-height="1080">
+      <div class="backdrop" data-layout-ignore>
+        <div class="ambient-glow"></div>
+        <div class="ambient-grid"></div>
+      </div>
+      <div class="system-line" data-layout-ignore></div>
+      <div class="persistent-top" data-layout-ignore><span>DUM-E / LOCAL CONTROL SURFACE</span><span><b>MEMORY READY</b>&nbsp;&nbsp; HUMAN IN CONTROL</span></div>
+
+      <section id="scene-hook" class="clip scene" data-start="0" data-duration="3.3" data-track-index="4">
+        <div class="scene-inner">
+          <div class="hook-copy">
+            <div class="kicker">Personal agent / visual body</div>
+            <h1 id="hook-title">NOT A CHATBOT.</h1>
+            <div id="hook-answer"><i></i><span>A visual body for your agent.</span></div>
+          </div>
+          <div class="hook-meta"><span>LOCAL-FIRST</span><span>SOURCE-LINKED MEMORY</span><span>APPROVAL-GATED ACTION</span></div>
+        </div>
+      </section>
+
+      <section id="scene-ui" class="clip scene" data-start="3.3" data-duration="5.44" data-track-index="4">
+        <div class="scene-inner">
+          <div class="ui-stage">
+            <div class="window-bar"><span>DUM-E / OVERVIEW</span><span class="window-dots"><i></i><i></i><i></i></span></div>
+            <div class="ui-viewport"><img id="dashboard-shot" src="assets/ui/dume-desktop.png" alt="Dum-E overview dashboard" data-layout-allow-overflow /><div class="ui-focus" data-layout-ignore></div></div>
+          </div>
+          <div class="ui-notes">
+            <div id="ui-note-1" class="ui-note"><strong>Catch me up</strong><span>One coherent briefing across the whole system.</span></div>
+            <div id="ui-note-2" class="ui-note"><strong>Canonical memory</strong><span>Remembered facts stay attached to their source.</span></div>
+            <div id="ui-note-3" class="ui-note"><strong>Audit trail</strong><span>Every autonomous action remains reviewable.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-flow" class="clip scene" data-start="8.74" data-duration="4.37" data-track-index="4">
+        <div class="scene-inner">
+          <h2 class="flow-title">A SIGNAL ARRIVES. <em>DUM-E MAKES IT STRUCTURED.</em></h2>
+          <div class="pipeline">
+            <article id="signal-card" class="pipeline-card"><span class="tag">AgentMail / inbound</span><h3>EdgeLabs interview confirmed</h3><p>Your first interview round is scheduled.</p></article>
+            <i id="pipe-1" class="pipe" data-layout-ignore></i>
+            <article id="placement-card" class="pipeline-card"><span class="tag">Placement tracker</span><h3>OA / Test Scheduled</h3><p>Role: backend engineer. Source: email-detected.</p></article>
+            <i id="pipe-2" class="pipe" data-layout-ignore></i>
+            <article id="audit-card" class="pipeline-card audit"><span class="tag">Tier 1 / logged</span><h3>Tracker updated</h3><p>Reason, source, and state change preserved.</p></article>
+          </div>
+          <div class="flow-footer">ENTRY -> KEY ACTION -> AUDITABLE RESULT</div>
+        </div>
+      </section>
+
+      <section id="scene-memory" class="clip scene" data-start="13.11" data-duration="4.36" data-track-index="4">
+        <div class="scene-inner">
+          <div class="memory-heading"><div class="kicker">Canonical memory</div><h2>MEMORY SHOULD HAVE RECEIPTS.</h2><p>The browser never edits memory files directly.</p></div>
+          <div class="memory-core">
+            <span id="memory-episodic" class="memory-chip">episodic</span>
+            <span id="memory-semantic" class="memory-chip">semantic</span>
+            <span id="memory-procedural" class="memory-chip">procedural</span>
+            <article class="memory-panel"><span class="source">MEMORY.md:42</span><h3>Placement deadlines are high priority.</h3><p>Known preference, visible source, explicit history. No silent rewrite.</p></article>
+          </div>
+          <div class="memory-rule">Remember. Correct. Forget. Always through Dum-E.</div>
+        </div>
+      </section>
+
+      <section id="scene-final" class="clip scene" data-start="17.47" data-duration="4.03" data-track-index="4">
+        <div class="scene-inner">
+          <div class="final-copy">
+            <h2 id="final-action">IT CAN ACT.</h2>
+            <h2 id="final-control">YOU STAY IN CONTROL.</h2>
+            <div class="approval-gate"><strong>TIER 2</strong><div><span>Approval required</span><small>Send, submit, delete, or spend: never without you.</small></div></div>
+          </div>
+          <div class="final-brand"><span class="brand-mark">D</span><div><strong>Dum-E</strong><span>OpenClaw visual body</span></div></div>
+        </div>
+      </section>
+
+      <audio id="music-bed" class="clip" src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3" data-start="0" data-duration="21.5" data-track-index="20" data-volume="0.22"></audio>
+      <audio id="hook-impact" class="clip" src="assets/sfx/impact/impactSoft_medium_001.ogg" data-start="1.64" data-duration="0.183" data-track-index="21" data-volume="0.48"></audio>
+      <audio id="dashboard-click" class="clip" src="assets/sfx/interface/click_003.ogg" data-start="4.39" data-duration="0.02" data-track-index="22" data-volume="0.48"></audio>
+      <audio id="flow-impact" class="clip" src="assets/sfx/interface/bong_001.ogg" data-start="11.46" data-duration="0.13" data-track-index="23" data-volume="0.42"></audio>
+      <audio id="final-bell" class="clip" src="assets/sfx/impact/impactBell_heavy_003.ogg" data-start="17.47" data-duration="0.65" data-track-index="24" data-volume="0.48"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(".system-line", { scaleX: 0 }, { scaleX: 1, duration: 1.25, ease: "expo.out" }, 0.15);
+      tl.fromTo(".persistent-top", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "sine.out" }, 0.2);
+      tl.fromTo(".ambient-glow", { opacity: 0.16, scale: 0.92 }, { opacity: 0.42, scale: 1.08, duration: 10.75, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0);
+      tl.to(".ambient-grid", { x: -48, y: -30, duration: 21.5, ease: "none" }, 0);
+
+      tl.fromTo("#hook-title", { opacity: 0, x: -100 }, { opacity: 1, x: 0, duration: 0.62, ease: "power4.out" }, 0.24);
+      tl.fromTo("#scene-hook .kicker", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.58);
+      tl.fromTo("#hook-answer", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.62, ease: "expo.out" }, 1.56);
+      tl.fromTo(".hook-meta span", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.12, ease: "power3.out" }, 2.1);
+
+      tl.fromTo("#scene-ui .scene-inner", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.58, ease: "power4.out" }, 3.3);
+      tl.fromTo(".ui-stage", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.72, ease: "expo.out" }, 3.55);
+      tl.fromTo("#dashboard-shot", { scale: 1 }, { scale: 1.035, duration: 5.0, ease: "sine.inOut" }, 3.55);
+      tl.fromTo(".ui-focus", { opacity: 0 }, { opacity: 1, duration: 0.38, ease: "sine.out" }, 4.39);
+      tl.fromTo("#ui-note-1", { opacity: 0, x: 65 }, { opacity: 1, x: 0, duration: 0.44, ease: "power3.out" }, 4.91);
+      tl.fromTo("#ui-note-2", { opacity: 0, x: 65 }, { opacity: 1, x: 0, duration: 0.44, ease: "expo.out" }, 6.0);
+      tl.fromTo("#ui-note-3", { opacity: 0, x: 65 }, { opacity: 1, x: 0, duration: 0.44, ease: "power2.out" }, 7.09);
+
+      // beat-locked: the product flow starts on the 8.74s strong cue.
+      tl.fromTo("#scene-flow .scene-inner", { opacity: 0, x: 90 }, { opacity: 1, x: 0, duration: 0.4, ease: "power4.out" }, 8.74);
+      tl.fromTo(".flow-title", { opacity: 0, y: 35 }, { opacity: 1, y: 0, duration: 0.46, ease: "expo.out" }, 8.84);
+      // beat-grid: readable pipeline steps land on spaced pulses and then hold together.
+      tl.fromTo("#signal-card", { opacity: 0, y: 45 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.29);
+      tl.fromTo("#pipe-1", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.out" }, 9.83);
+      tl.fromTo("#placement-card", { opacity: 0, y: 45 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 10.37);
+      tl.fromTo("#pipe-2", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.out" }, 10.93);
+      tl.fromTo("#audit-card", { opacity: 0, y: 45 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 11.46);
+      tl.fromTo(".flow-footer", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "sine.out" }, 12.15);
+
+      // beat-locked: canonical memory arrives on the 13.11s strong cue.
+      tl.fromTo("#scene-memory .scene-inner", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.52, ease: "power4.out" }, 13.11);
+      tl.fromTo(".memory-heading", { opacity: 0, x: -65 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, 13.3);
+      tl.fromTo(".memory-panel", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.62, ease: "back.out(1.35)" }, 13.64);
+      tl.fromTo("#memory-episodic", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 14.2);
+      tl.fromTo("#memory-semantic", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 14.73);
+      tl.fromTo("#memory-procedural", { opacity: 0, y: -28 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 15.29);
+      tl.fromTo(".memory-rule", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.out" }, 15.84);
+
+      // beat-locked: final human-control statement lands on the 17.47s strong cue.
+      tl.fromTo("#scene-final .scene-inner", { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "sine.out" }, 17.47);
+      tl.fromTo("#final-action", { opacity: 0, x: -95 }, { opacity: 1, x: 0, duration: 0.5, ease: "power4.out" }, 17.47);
+      tl.fromTo("#final-control", { opacity: 0, x: 110 }, { opacity: 1, x: 0, duration: 0.58, ease: "expo.out" }, 18.02);
+      tl.fromTo(".approval-gate", { opacity: 0, y: 42 }, { opacity: 1, y: 0, duration: 0.52, ease: "power3.out" }, 18.56);
+      tl.fromTo(".final-brand", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.48, ease: "back.out(1.3)" }, 19.66);
+      tl.to(".system-line", { opacity: 0.95, duration: 0.6, ease: "sine.inOut" }, 20.2);
+
+      window.__timelines.main = tl;
+    </script>
+  </body>
+</html>

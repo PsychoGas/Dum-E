@@ -1,0 +1,9 @@
+# Dum-E
+
+> Private local visual body and control surface for the Dum-E OpenClaw agent.
+
+## Access
+
+- This application is local-only and contains private personal information.
+- Automated indexing and external crawling are not permitted.
+- The interface exposes structured status, memory citations, tasks, placements, and integration diagnostics to its owner.
